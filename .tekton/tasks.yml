@@ -1,0 +1,74 @@
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: cleanup
+spec:
+  description: Remove all files from the workspace.
+
+  workspaces:
+    - name: source
+
+  steps:
+    - name: remove
+      image: alpine:3.18
+      env:
+        - name: WORKSPACE_SOURCE_PATH
+          value: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        set -eu
+
+        echo "Cleaning workspace..."
+
+        test -n "${WORKSPACE_SOURCE_PATH}"
+        test "${WORKSPACE_SOURCE_PATH}" != "/"
+
+        rm -rf "${WORKSPACE_SOURCE_PATH:?}"/*
+        rm -rf "${WORKSPACE_SOURCE_PATH}"/.[!.]*
+        rm -rf "${WORKSPACE_SOURCE_PATH}"/..?*
+
+        echo "Workspace cleanup completed."
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: nose
+spec:
+  description: Run Python unit tests using Nose.
+
+  workspaces:
+    - name: source
+
+  params:
+    - name: args
+      description: Arguments for nosetests
+      type: string
+      default: "-v"
+
+  steps:
+    - name: run-unit-tests
+      image: python:3.9-slim
+      workingDir: $(workspaces.source.path)
+      env:
+        - name: HOME
+          value: /tmp
+      script: |
+        #!/bin/sh
+        set -eu
+
+        python -m venv /tmp/test-env
+        . /tmp/test-env/bin/activate
+
+        pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install nose coverage
+
+        echo "Running unit tests with nose..."
+
+        nosetests $(params.args) \
+          --with-coverage \
+          --cover-package=service
+
+        echo "Unit tests completed successfully."
