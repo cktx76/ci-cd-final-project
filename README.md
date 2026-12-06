@@ -1,3 +1,34 @@
+# CI/CD Tools and Practices Final Project
+
+## Project Details
+
+- Author: Felix Tan
+- GitHub Username: cktx76
+- Course Provider: IBM Skills Network
+- Programming Language: Python
+
+## Project Overview
+
+This project demonstrates the implementation of a
+Continuous Integration and Continuous Delivery pipeline.
+
+## Technologies
+
+- GitHub Actions
+- Python
+- Flake8
+- Nose Unit Testing
+- Tekton
+- Kubernetes
+- Red Hat OpenShift
+
+## Project Objectives
+
+1. Automate code linting and unit testing.
+2. Implement Continuous Integration using GitHub Actions.
+3. Configure Tekton tasks and pipelines.
+4. Deploy the sample application on OpenShift.
+5. Validate pipeline execution and application logs.
 # CI/CD Tools and Practices Final Project Template
 
 This repository contains the template to be used for the Final Project for the Coursera course **CI/CD Tools and Practices**.
